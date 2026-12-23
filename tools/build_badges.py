@@ -9,9 +9,7 @@ this script is what produces them. Two reasons for that:
   2. A profile page that fetches its images from a third party on every view is
      a third party's uptime problem. github-readme-stats taught that lesson.
 
-Logos come from two places. Most are simple-icons slugs that shields.io resolves
-on its own. LinkedIn is a trademark shields.io refuses to serve, so its official
-SVG lives in assets/icons/brand/ and gets inlined.
+Logos are simple-icons slugs that shields.io resolves on its own.
 
 Usage:
     make badges          # or: python tools/build_badges.py
@@ -19,17 +17,14 @@ Usage:
 
 from __future__ import annotations
 
-import base64
 import pathlib
 import re
 import sys
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
-from typing import Optional
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ICONS = ROOT / "assets/icons"
 BADGES = ROOT / "assets/badges"
 
 SHIELDS = "https://img.shields.io/badge"
@@ -64,12 +59,11 @@ def slugify(label: str) -> str:
 
 @dataclass(frozen=True)
 class Badge:
-    """One badge. `icon` is a simple-icons slug unless `local` says otherwise."""
+    """One badge. `icon` is a simple-icons slug."""
 
     label: str
     color: str
     icon: str
-    local: Optional[str] = None  # relative to assets/icons/, inlined as a data URI
 
     @property
     def slug(self) -> str:
@@ -77,22 +71,19 @@ class Badge:
 
 
 GROUPS: dict[str, list[Badge]] = {
-    # What I work with day to day, and nothing else. A long list says less than a
-    # short one, so a badge earns its place by being in use now.
+    # The core of what I work with, and nothing else. A long list says less than a
+    # short one, so a new badge should replace another rather than join them.
     "stack": [
         Badge("PHP", "777BB4", "php"),
         # Symfony's mark is black, which sits at 1.11 against the page. #4A4A4A
         # is a deliberate compromise: 2.14, just over the floor, still reads grey.
         Badge("Symfony", "4A4A4A", "symfony"),
         Badge("MongoDB", "47A248", "mongodb"),
+        Badge("PostgreSQL", "4169E1", "postgresql"),
         Badge("Redis", "FF4438", "redis"),
         Badge("Elasticsearch", "005571", "elasticsearch"),
+        Badge("RabbitMQ", "FF6600", "rabbitmq"),
         Badge("Docker", "2496ED", "docker"),
-    ],
-    "social": [
-        # shields.io will not serve the LinkedIn mark, so the logo is in this repo.
-        Badge("LinkedIn", "0A66C2", "", local="brand/linkedin.svg"),
-        Badge("Email", "EA4335", "gmail"),
     ],
 }
 
@@ -118,7 +109,7 @@ def check_colors() -> list[str]:
     Both themes are checked, because a reader's choice of theme is not ours to
     assume and a palette tuned against one of them says nothing about the other.
     Nothing fails against white today, and that is a measurement rather than a
-    property: the closest is Docker's #2496ED at 3.15, so a paler brand colour
+    property: the closest is RabbitMQ's #FF6600 at 2.94, so a paler brand colour
     could still walk in and dissolve on the light theme without this.
 
     The label check stays a warning, because what trips it is usually an official
@@ -141,19 +132,10 @@ def check_colors() -> list[str]:
     return fatal
 
 
-def data_uri(relative: str) -> str:
-    """Inline a local icon so shields.io can draw a logo it refuses to host."""
-    path = ICONS / relative
-    if not path.exists():
-        sys.exit(f"Icon not found at '{path}'. It is the source for a badge logo.")
-    return "data:image/svg+xml;base64," + base64.b64encode(path.read_bytes()).decode()
-
-
 def fetch(badge: Badge) -> str:
     """Ask shields.io for one badge and return the SVG."""
     label = urllib.parse.quote(badge.label.replace("-", "--").replace("_", "__"))
-    logo = urllib.parse.quote(data_uri(badge.local), safe="") if badge.local else badge.icon
-    url = f"{SHIELDS}/-{label}-{badge.color}?logo={logo}&logoColor=FFFFFF"
+    url = f"{SHIELDS}/-{label}-{badge.color}?logo={badge.icon}&logoColor=FFFFFF"
     request = urllib.request.Request(url, headers={"User-Agent": "sergio-santiago/profile"})
     svg = urllib.request.urlopen(request, timeout=TIMEOUT).read().decode()
     if "base64" not in svg:

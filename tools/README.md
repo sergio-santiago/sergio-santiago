@@ -25,32 +25,25 @@ a file.
 ## `build_badges.py`
 
 Declares every badge in one table and asks shields.io to render each one, writing
-the result under `assets/badges/<group>/`. There are two groups: `stack/` for what
-I work with day to day, and `social/` for the two links at the bottom.
+the result under `assets/badges/<group>/`. There is one group, `stack/`, with the
+core of what I work with.
 
 A label becomes a filename and therefore part of a URL, which is why `slugify`
 reduces it to lowercase letters, digits and hyphens.
 
-Logos come from two places:
-
-| Source | Which | How |
-| --- | --- | --- |
-| simple-icons | every badge but one | shields.io resolves the slug itself |
-| `assets/icons/brand/` | LinkedIn | inlined as a data URI |
-
-shields.io refuses to serve the LinkedIn mark, so its official SVG lives here.
+Logos come from [simple-icons][si], and shields.io resolves each slug itself.
 
 Colours are checked as the badges are built, against **both** themes, because a
 palette tuned to one of them says nothing about the other. Anything under a 2.0
 contrast ratio against GitHub's dark background (`#0d1117`) or its light one
 fails the run. Symfony sits just above that floor on the dark side on purpose: its
 mark is black, and `#4A4A4A` keeps it legible instead of letting it dissolve into
-the page. On the light side the closest is Docker's `#2496ED` at 3.15.
+the page. On the light side the closest is RabbitMQ's `#FF6600` at 2.94.
 
 Only one number is needed for the light theme, because contrast is symmetric:
 how a badge reads against a white page and how shields.io's white label reads on
 top of the badge are the same ratio. The first is fatal below 2.0 and the second
-warns below 3.0. No badge trips either today.
+warns below 3.0, which is why RabbitMQ's official orange warns today and none fail.
 
 ## `render_terminal.py`
 
@@ -151,10 +144,7 @@ produces an unchanged file.
 
 ## Adding a badge
 
-1. Add a `Badge(...)` to the right group in `build_badges.py`. For a brand, the icon
-   is its [simple-icons][si] slug.
-2. If shields.io will not serve that logo, drop the official SVG into
-   `assets/icons/brand/` and point `local` at it instead.
-3. Run `make badges`, then reference the new file from the README.
+1. Add a `Badge(...)` to `build_badges.py`, with its [simple-icons][si] slug as the icon.
+2. Run `make badges`, then reference the new file from the README.
 
 [si]: https://simpleicons.org
