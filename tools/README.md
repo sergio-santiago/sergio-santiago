@@ -12,54 +12,45 @@ make assets     # rebuild the badges and the animated header
 
 ## Why the assets are committed
 
-A profile README that pulls forty images from an external service inherits that
+A profile README that pulls its images from an external service inherits that
 service's uptime. The Top Languages card this page used to carry sat on a public
 Vercel instance that now answers `503 DEPLOYMENT_PAUSED`, which is the whole
 argument in one line.
 
 There is a second, harder constraint. GitHub proxies remote images through camo,
 and camo drops any URL longer than roughly 4 KB. A shields.io badge with an inlined
-logo passes that limit immediately, so the AWS and Protocol Buffers badges rendered
-as broken images until they became files.
+logo passes that limit immediately and renders as a broken image until it becomes
+a file.
 
 ## `build_badges.py`
 
-Declares all 46 badges in one table and asks shields.io to render each one, writing
-the result under `assets/badges/<group>/`. One folder per column of the README table,
-plus `facts/` for the three that sit above it and `social/` for the two below.
+Declares every badge in one table and asks shields.io to render each one, writing
+the result under `assets/badges/<group>/`. There are two groups: `stack/` for what
+I work with day to day, and `social/` for the two links at the bottom.
 
-Those three carry the only numbers on the page, and they exist because the four
-badges that used to sit there repeated the headline directly above them word for
-word. A label becomes a filename and therefore part of a URL, which is why
-`slugify` reduces `100% Remote` to `100-remote`: a literal `%` in a path starts an
-escape sequence and the image stops loading.
+A label becomes a filename and therefore part of a URL, which is why `slugify`
+reduces it to lowercase letters, digits and hyphens.
 
-Logos come from three places:
+Logos come from two places:
 
 | Source | Which | How |
 | --- | --- | --- |
-| simple-icons | most brands | shields.io resolves the slug itself |
-| `assets/icons/brand/` | AWS, LinkedIn, Protocol Buffers | inlined as a data URI |
-| `assets/icons/concept/` | the twelve concept badges and the three facts | inlined as a data URI |
+| simple-icons | every badge but one | shields.io resolves the slug itself |
+| `assets/icons/brand/` | LinkedIn | inlined as a data URI |
 
-shields.io refuses to serve the AWS and LinkedIn marks, and Protocol Buffers is not
-in simple-icons under any name, so those three carry their official SVG here. The
-concept badges have no brand to borrow from, so they use [Phosphor Icons][phosphor]
-(MIT) in the fill weight, recoloured to white.
+shields.io refuses to serve the LinkedIn mark, so its official SVG lives here.
 
 Colours are checked as the badges are built, against **both** themes, because a
 palette tuned to one of them says nothing about the other. Anything under a 2.0
 contrast ratio against GitHub's dark background (`#0d1117`) or its light one
-fails the run. Two badges sit just above that floor on the dark side on purpose:
-Symfony and Apache Kafka are black marks, and `#4A4A4A` keeps them legible
-instead of letting them dissolve into the page. On the light side the closest is
-Java's `#ED8B00` at 2.53, which is comfortable but not so comfortable that a
-paler brand colour could not walk in and dissolve there instead.
+fails the run. Symfony sits just above that floor on the dark side on purpose: its
+mark is black, and `#4A4A4A` keeps it legible instead of letting it dissolve into
+the page. On the light side the closest is Docker's `#2496ED` at 3.15.
 
 Only one number is needed for the light theme, because contrast is symmetric:
 how a badge reads against a white page and how shields.io's white label reads on
 top of the badge are the same ratio. The first is fatal below 2.0 and the second
-warns below 3.0, which is why three brand colours warn today and none fail.
+warns below 3.0. No badge trips either today.
 
 ## `render_terminal.py`
 
@@ -166,5 +157,4 @@ produces an unchanged file.
    `assets/icons/brand/` and point `local` at it instead.
 3. Run `make badges`, then reference the new file from the README.
 
-[phosphor]: https://phosphoricons.com
 [si]: https://simpleicons.org

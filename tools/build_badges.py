@@ -5,15 +5,13 @@ The README does not point at shields.io. It points at files in this repo, and
 this script is what produces them. Two reasons for that:
 
   1. GitHub's camo proxy drops any badge whose URL grows past ~4 KB, which a
-     badge with an inlined logo does immediately. AWS and Protocol Buffers both
-     rendered as broken images until they became files.
-  2. A profile page that fetches 40 images from a third party on every view is
+     badge with an inlined logo does immediately.
+  2. A profile page that fetches its images from a third party on every view is
      a third party's uptime problem. github-readme-stats taught that lesson.
 
-Logos come from three places. Most are simple-icons slugs that shields.io
-resolves on its own. A few are trademarks shields.io refuses to serve, so their
-official SVG lives in assets/icons/brand/ and gets inlined. The concept badges
-have no brand at all, so they borrow a Phosphor icon from assets/icons/concept/.
+Logos come from two places. Most are simple-icons slugs that shields.io resolves
+on its own. LinkedIn is a trademark shields.io refuses to serve, so its official
+SVG lives in assets/icons/brand/ and gets inlined.
 
 Usage:
     make badges          # or: python tools/build_badges.py
@@ -58,9 +56,8 @@ def slugify(label: str) -> str:
     A label as a filename, and therefore as part of a URL in the README.
 
     Dots go before anything else so that Node.js stays nodejs. Everything else
-    that is not a letter or a digit becomes a hyphen, which is what keeps 9+ and
-    100% out of a path: a literal % in a URL starts an escape sequence and the
-    link breaks.
+    that is not a letter or a digit becomes a hyphen, so no character that means
+    something in a URL ever reaches the path.
     """
     return re.sub(r"[^a-z0-9]+", "-", label.lower().replace(".", "")).strip("-")
 
@@ -79,94 +76,22 @@ class Badge:
         return slugify(self.label)
 
 
-# Concept badges. No brand, no official colour, so both are chosen here: an icon
-# that carries the idea and a colour that clears both floors below.
-def concept(label: str, color: str) -> Badge:
-    return Badge(label, color, icon="", local=f"concept/{slugify(label)}.svg")
-
-
-# The three facts above the table share one muted slate, because they are one
-# kind of thing and the colour is what says so. The twelve concept badges are
-# individually coloured, so a single tone reads as a different category at a
-# glance. It is also deliberately quieter than anything in the table: this is
-# metadata about working together, not a claim about skill.
-FACT = "506080"
-
-
 GROUPS: dict[str, list[Badge]] = {
-    # The line above the table. It used to hold four domain badges, which said
-    # what the headline directly above them already said, word for word. These
-    # three are the only facts on the page a reader cannot get from the prose,
-    # and they are the page's only numbers.
-    "facts": [
-        Badge("9+ Years", FACT, "", local="concept/9-years.svg"),
-        Badge("100% Remote", FACT, "", local="concept/100-remote.svg"),
-        Badge("CET", FACT, "", local="concept/cet.svg"),
-    ],
-    # The problem first and the answer second, which is the order the profile
-    # argues in: the shape of the problem is the identity, the pattern is how it
-    # was met. Concurrency sits with the problems because that is what it is.
-    "domain-architecture": [
-        concept("Distributed Systems", "0E7490"),
-        concept("High Traffic", "B45309"),
-        concept("Scalability", "0F766E"),
-        concept("Payments", "1F6FEB"),
-        concept("Concurrency", "8B3A62"),
-        concept("Hexagonal Architecture", "2F6F5E"),
-        concept("DDD", "3A5F8A"),
-        concept("CQRS", "57518C"),
-        concept("Clean Architecture", "6B4A7E"),
-        concept("Event-Driven", "9E6A03"),
-        concept("Microservices", "2E6B7A"),
-        concept("TDD", "4E7040"),
-    ],
-    "languages": [
-        # Java and OpenJDK are both black in simple-icons. #ED8B00 is the colour
-        # Oracle uses for the mark and it survives a dark background.
-        Badge("Java", "ED8B00", "openjdk"),
+    # What I work with day to day, and nothing else. A long list says less than a
+    # short one, so a badge earns its place by being in use now.
+    "stack": [
         Badge("PHP", "777BB4", "php"),
-        Badge("Go", "00ADD8", "go"),
-        Badge("TypeScript", "3178C6", "typescript"),
-        Badge("Python", "3776AB", "python"),
-        Badge("Ruby", "CC342D", "ruby"),
-    ],
-    "frameworks": [
-        Badge("Spring Boot", "6DB33F", "springboot"),
-        Badge("Laravel", "FF2D20", "laravel"),
         # Symfony's mark is black, which sits at 1.11 against the page. #4A4A4A
         # is a deliberate compromise: 2.14, just over the floor, still reads grey.
         Badge("Symfony", "4A4A4A", "symfony"),
-        Badge("NestJS", "E0234E", "nestjs"),
-        Badge("FastAPI", "009688", "fastapi"),
-        Badge("Node.js", "5FA04E", "nodedotjs"),
-        Badge("Ruby on Rails", "D30001", "rubyonrails"),
-    ],
-    "data": [
-        Badge("PostgreSQL", "4169E1", "postgresql"),
-        Badge("MySQL", "4479A1", "mysql"),
-        Badge("Redis", "FF4438", "redis"),
         Badge("MongoDB", "47A248", "mongodb"),
+        Badge("Redis", "FF4438", "redis"),
         Badge("Elasticsearch", "005571", "elasticsearch"),
-        Badge("Apache Kafka", "4A4A4A", "apachekafka"),  # #231F20 is 1.16, same call as Symfony
-        # Protocol Buffers is not in simple-icons under any name.
-        Badge("Protobuf", "4285F4", "", local="brand/protobuf.svg"),
-    ],
-    "cloud": [
-        # shields.io will not serve the AWS mark. The badge's own #232F3E navy
-        # disappears on a dark page and Smile Orange #FF9900 is too bright to
-        # carry white text, so this is the orange the AWS console uses instead.
-        Badge("AWS", "EC7211", "", local="brand/aws.svg"),
-        Badge("Google Cloud", "4285F4", "googlecloud"),
-        Badge("Terraform", "844FBA", "terraform"),
         Badge("Docker", "2496ED", "docker"),
-        Badge("Laravel Forge", "FF2D20", "laravel"),
-        Badge("GitHub Actions", "2088FF", "githubactions"),
-        Badge("Grafana", "F46800", "grafana"),
-        Badge("Prometheus", "E6522C", "prometheus"),
-        Badge("Sentry", "7553FF", "sentry"),  # brand #362D59 is too dark here
     ],
     "social": [
-        Badge("LinkedIn", "0A66C2", "", local="brand/linkedin.svg"),  # trademark, same as AWS
+        # shields.io will not serve the LinkedIn mark, so the logo is in this repo.
+        Badge("LinkedIn", "0A66C2", "", local="brand/linkedin.svg"),
         Badge("Email", "EA4335", "gmail"),
     ],
 }
@@ -193,12 +118,12 @@ def check_colors() -> list[str]:
     Both themes are checked, because a reader's choice of theme is not ours to
     assume and a palette tuned against one of them says nothing about the other.
     Nothing fails against white today, and that is a measurement rather than a
-    property: the closest is Java's #ED8B00 at 2.53, so a paler brand colour
+    property: the closest is Docker's #2496ED at 3.15, so a paler brand colour
     could still walk in and dissolve on the light theme without this.
 
-    The label check stays a warning. Most of what trips it are official brand
-    colours, and shipping Go in something other than Go's cyan to win half a
-    contrast point would be the wrong trade.
+    The label check stays a warning, because what trips it is usually an official
+    brand colour, and changing one to win half a contrast point would be the
+    wrong trade.
     """
     fatal, warn = [], []
     for badges in GROUPS.values():
